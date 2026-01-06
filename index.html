@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>SHAHO TV | LIVE</title>
+    <style>
+        body { background: #050505; color: white; font-family: Tahoma; margin: 0; padding: 0; overflow-x: hidden; }
+        
+        /* چسبیدن کامل پلیر به کناره‌ها */
+        .header-brand { text-align: center; padding: 15px 0; background: #000; color: #00d4ff; font-size: 2rem; font-weight: bold; text-shadow: 0 0 10px #00d4ff; }
+        
+        .video-section { width: 100vw; background: #000; position: relative; }
+        video { width: 100%; display: block; aspect-ratio: 16/9; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+        .watermark { position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.6); padding: 5px 12px; border-radius: 5px; font-size: 0.8rem; z-index: 5; color: #00d4ff; border: 1px solid rgba(0,212,255,0.3); pointer-events: none; }
+
+        /* اسلایدر تبلیغاتی زیر پلیر */
+        .ad-slider { width: 100%; height: 100px; background: #111; overflow: hidden; position: relative; border-top: 2px solid #222; border-bottom: 2px solid #222; }
+        .ad-track { display: flex; width: calc(200%); animation: scroll 20s linear infinite; align-items: center; }
+        .ad-track img { height: 80px; margin: 0 20px; border-radius: 8px; }
+        @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(50%); } }
+
+        .content-grid { display: flex; padding: 20px; gap: 20px; flex-wrap: wrap; max-width: 1400px; margin: auto; }
+        .box { flex: 1; min-width: 300px; background: #111; padding: 15px; border-radius: 10px; border: 1px solid #222; }
+        h3 { margin-top: 0; color: #00d4ff; border-bottom: 1px solid #333; padding-bottom: 10px; }
+        .program-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #222; }
+
+        .magazine-item { margin-top: 15px; background: #1a1a1a; border-radius: 8px; overflow: hidden; }
+        .magazine-item img { width: 100%; height: 180px; object-fit: cover; }
+        .magazine-content { padding: 10px; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div class="header-brand">SHAHO TV</div>
+
+    <div class="video-section">
+        <div class="watermark">SHAHO TV - LIVE</div>
+        <video id="mainPlayer" controls autoplay controlsList="nodownload">
+            <source id="videoSource" src="" type="video/mp4">
+        </video>
+    </div>
+
+    <div class="ad-slider">
+        <div class="ad-track" id="adTrack">
+            </div>
+    </div>
+
+    <div class="content-grid">
+        <div class="box">
+            <h3>📅 جدول پخش</h3>
+            <div id="programList"></div>
+        </div>
+        <div class="box">
+            <h3>📖 مجله تصویری</h3>
+            <div id="magazineList"></div>
+        </div>
+    </div>
+
+    <script>
+        const player = document.getElementById('mainPlayer');
+
+        setInterval(() => {
+            // آپدیت ویدیو
+            const link = localStorage.getItem('shaho_link');
+            if (link && player.src !== link) { player.src = link; player.play().catch(()=>{}); }
+
+            // آپدیت تبلیغات
+            const ads = JSON.parse(localStorage.getItem('shaho_ads') || "[]");
+            if(ads.length > 0) {
+                const adHTML = ads.map(url => `<img src="${url}">`).join('');
+                document.getElementById('adTrack').innerHTML = adHTML + adHTML; // تکرار برای انیمیشن بی‌نهایت
+            }
+
+            // آپدیت جدول و مجله
+            const schedule = JSON.parse(localStorage.getItem('shaho_schedule') || "[]");
+            document.getElementById('programList').innerHTML = schedule.map(i => `<div class="program-item"><span>${i.name}</span><span style="color:#ff9d00">${i.time}</span></div>`).join('');
+
+            const mag = JSON.parse(localStorage.getItem('shaho_mag') || "[]");
+            document.getElementById('magazineList').innerHTML = mag.map(i => `
+                <div class="magazine-item">
+                    <img src="${i.img || ''}">
+                    <div class="magazine-content"><b>${i.title}</b><p style="font-size:0.8rem; color:#ccc;">${i.desc}</p></div>
+                </div>
+            `).join('');
+        }, 2000);
+    </script>
+</body>
+</html>
